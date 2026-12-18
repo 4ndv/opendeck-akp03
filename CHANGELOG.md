@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.12.0] - 2026-12-18
+
+### 🚀 Features
+
+- *(device)* Sleep the device when brightness is set to 0 (#46)
+
+### 💼 Other
+
+- *(just)* Fix permissions and add caching for cargo-zigbuild
+- *(deps)* Update all the dependencies to their latest versions, migrate to openaction v2
+
+### ⚙️ Miscellaneous Tasks
+
+- A bit more logging
+
 ## [0.11.0] - 2026-09-10
 
 ### 🚀 Features

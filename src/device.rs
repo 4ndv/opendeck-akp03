@@ -242,10 +242,14 @@ pub async fn handle_set_image(device: &Device, evt: SetImageEvent) -> Result<(),
             device.flush().await?;
         }
         (Some(position), None) => {
+            log::info!("Clearing image for button {}", position);
+
             device.clear_button_image(position).await?;
             device.flush().await?;
         }
         (None, None) => {
+            log::info!("Clearing whole screen");
+
             device.clear_all_button_images().await?;
             device.flush().await?;
         }

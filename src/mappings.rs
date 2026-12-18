@@ -11,13 +11,14 @@ pub const COL_COUNT: usize = 3;
 pub const KEY_COUNT: usize = 9;
 pub const ENCODER_COUNT: usize = 3;
 
+#[allow(non_camel_case_types)]
 #[derive(Debug, Clone)]
 pub enum Kind {
     Akp03,
     Akp03E,
     Akp03R,
-    Akp03Erev2,
-    Akp03Rrev2,
+    Akp03E_REV2,
+    Akp03R_REV2,
     N3_6602_1000,
     N3_6602_1002,
     N3_6603_1002,
@@ -90,8 +91,8 @@ impl Kind {
                 C_1001_PID => Some(Kind::Akp03),
                 C_1002_PID => Some(Kind::Akp03E),
                 C_1003_PID => Some(Kind::Akp03R),
-                C_3002_PID => Some(Kind::Akp03Erev2),
-                C_3003_PID => Some(Kind::Akp03Rrev2),
+                C_3002_PID => Some(Kind::Akp03E_REV2),
+                C_3003_PID => Some(Kind::Akp03R_REV2),
                 _ => None,
             },
 
@@ -138,8 +139,8 @@ impl Kind {
             Self::Akp03 => "Ajazz AKP03",
             Self::Akp03E => "Ajazz AKP03E",
             Self::Akp03R => "Ajazz AKP03R",
-            Self::Akp03Erev2 => "Ajazz AKP03E (rev. 2)",
-            Self::Akp03Rrev2 => "Ajazz AKP03R (rev. 2)",
+            Self::Akp03E_REV2 => "Ajazz AKP03E (rev. 2)",
+            Self::Akp03R_REV2 => "Ajazz AKP03R (rev. 2)",
             Self::N3_6602_1000 => "Mirabox N3 (6602:1000)",
             Self::N3_6602_1002 => "Mirabox N3 (6602:1002)",
             Self::N3_6603_1002 => "Mirabox N3 (6603:1002)",
@@ -156,7 +157,7 @@ impl Kind {
     pub fn protocol_version(&self) -> usize {
         match self {
             Self::N3_6603_1002 | Self::N3_6603_1003 => 3,
-            Self::Akp03Erev2 | Self::Akp03Rrev2 => 3,
+            Self::Akp03E_REV2 | Self::Akp03R_REV2 => 3,
             Self::SoomfonSE => 3,
             Self::TreasLinN3 => 3,
             Self::RedragonSS551 => 3,

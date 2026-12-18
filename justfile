@@ -1,4 +1,5 @@
 id := "st.lynx.plugins.opendeck-akp03.sdPlugin"
+zigbuild_cache := env_var_or_default("XDG_CACHE_HOME", if os() == "macos" { join(env_var("HOME"), "Library", "Caches") } else { join(env_var("HOME"), ".cache") }) / "cargo-zigbuild"
 
 release next=`git cliff --bumped-version | tr -d "v"`: (bump next) package (tag next)
 
@@ -28,7 +29,17 @@ build-linux:
     cargo build --release --target x86_64-unknown-linux-gnu --target-dir target/plugin-linux
 
 build-mac:
-    docker run --rm -it -v $(pwd):/io -w /io ghcr.io/rust-cross/cargo-zigbuild:sha-eba2d7e cargo zigbuild --release --target universal2-apple-darwin --target-dir target/plugin-mac
+    mkdir -p "{{zigbuild_cache}}"
+    docker run --rm -it \
+        --user "$(id -u):$(id -g)" \
+        -e HOME=/cache \
+        -e CARGO_HOME=/cache/cargo \
+        -e RUSTUP_HOME=/usr/local/rustup \
+        -v "$(pwd):/io" \
+        -v "{{zigbuild_cache}}:/cache" \
+        -w /io \
+        ghcr.io/rust-cross/cargo-zigbuild:latest \
+        cargo zigbuild --release --target universal2-apple-darwin --target-dir target/plugin-mac
 
 build-win:
     cargo build --release --target x86_64-pc-windows-gnu --target-dir target/plugin-win

@@ -122,7 +122,19 @@ pub async fn connect(candidate: &CandidateDevice) -> Result<Device, MirajazzErro
     .await;
 
     match result {
-        Ok(device) => Ok(device),
+        Ok(device) => {
+            let device = if matches!(&candidate.kind, Kind::MSDTWO) {
+                log::warn!(
+                    "MSD-TWO: enabling separate button press/release state tracking"
+                );
+
+                device.with_supports_both_keypress_states(true)
+            } else {
+                device
+            };
+
+            Ok(device)
+        }
         Err(e) => {
             log::error!("Error while connecting to device: {e}");
 

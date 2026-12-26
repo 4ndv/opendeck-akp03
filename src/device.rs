@@ -107,10 +107,13 @@ pub async fn connect(candidate: &CandidateDevice) -> Result<Device, MirajazzErro
         }
     };
 
+    let protocol_version = protocol_version(&firmware_version, candidate.kind.protocol_version());
+
     log::info!(
-        "Connecting to {} with fw {:?}",
+        "Connecting to {} with fw {:?}, pv {}",
         &candidate.id,
-        &firmware_version
+        &firmware_version,
+        protocol_version
     );
 
     let result = Device::connect(
@@ -128,6 +131,18 @@ pub async fn connect(candidate: &CandidateDevice) -> Result<Device, MirajazzErro
 
             Err(e)
         }
+    }
+}
+
+fn protocol_version(firmware_version: &Option<String>, fallback: usize) -> usize {
+    if let Some(firmware_version) = firmware_version {
+        match firmware_version.split_once(".") {
+            Some(("V2", _)) => 2,
+            Some(("V25", _)) | Some(("V3", _)) => 3,
+            _ => fallback,
+        }
+    } else {
+        fallback
     }
 }
 

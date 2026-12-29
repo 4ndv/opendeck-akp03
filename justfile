@@ -3,6 +3,9 @@ zigbuild_cache := env_var_or_default("XDG_CACHE_HOME", if os() == "macos" { join
 
 release next=`git cliff --bumped-version | tr -d "v"`: (bump next) package (tag next)
 
+release-gh next=`git cliff --bumped-version | tr -d "v"`: (bump next) (tag next)
+    git push origin HEAD --tags
+
 package: build-linux build-mac build-win collect zip
 
 bump next=`git cliff --bumped-version | tr -d "v"`:

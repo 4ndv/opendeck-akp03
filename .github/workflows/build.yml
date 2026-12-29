@@ -1,0 +1,119 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  PLUGIN_ID: st.lynx.plugins.opendeck-akp03.sdPlugin
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux
+      - run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+      - run: cp target/x86_64-unknown-linux-gnu/release/opendeck-akp03 opendeck-akp03-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendeck-akp03-linux
+          path: opendeck-akp03-linux
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/cargo-zigbuild/cargo
+            ~/.cache/cargo-zigbuild/target
+          key: cargo-zigbuild-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: |
+            cargo-zigbuild-${{ runner.os }}-
+      - name: Build macOS universal binary
+        run: |
+          mkdir -p "$HOME/.cache/cargo-zigbuild/target"
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/cache \
+            -e CARGO_HOME=/cache/cargo \
+            -e CARGO_TARGET_DIR=/cache/target \
+            -e RUSTUP_HOME=/usr/local/rustup \
+            -v "$PWD:/io" \
+            -v "$HOME/.cache/cargo-zigbuild:/cache" \
+            -w /io \
+            ghcr.io/rust-cross/cargo-zigbuild:latest \
+            cargo zigbuild --release --locked --target universal2-apple-darwin
+          cp "$HOME/.cache/cargo-zigbuild/target/universal2-apple-darwin/release/opendeck-akp03" opendeck-akp03-mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendeck-akp03-mac
+          path: opendeck-akp03-mac
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows
+      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - run: cp target/x86_64-pc-windows-msvc/release/opendeck-akp03.exe opendeck-akp03-win.exe
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendeck-akp03-win
+          path: opendeck-akp03-win.exe
+          if-no-files-found: error
+
+  package:
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: opendeck-akp03-linux
+          path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: opendeck-akp03-mac
+          path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: opendeck-akp03-win
+          path: artifacts
+      - name: Assemble plugin package
+        run: |
+          mkdir -p "build/${PLUGIN_ID}"
+          cp -r assets manifest.json "build/${PLUGIN_ID}/"
+          cp artifacts/opendeck-akp03-linux "build/${PLUGIN_ID}/"
+          cp artifacts/opendeck-akp03-mac "build/${PLUGIN_ID}/"
+          cp artifacts/opendeck-akp03-win.exe "build/${PLUGIN_ID}/"
+          chmod +x "build/${PLUGIN_ID}/opendeck-akp03-linux" "build/${PLUGIN_ID}/opendeck-akp03-mac"
+          cd build
+          zip -r ../opendeck-akp03.plugin.zip "${PLUGIN_ID}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendeck-akp03.plugin
+          path: opendeck-akp03.plugin.zip
+          if-no-files-found: error

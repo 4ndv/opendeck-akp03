@@ -8,7 +8,7 @@ data-url = "0.3.2"
 futures-lite = "2.7.0"
 image = { version = "0.25.10", default-features = false, features = ["bmp", "jpeg"] }
 log = "0.4.35"
-mirajazz = "0.18.0"
+mirajazz = "0.19.0"
 openaction = "2.8.0"
 simplelog = "0.12.2"
 tokio = { version = "1.54.2", features = ["full"] }

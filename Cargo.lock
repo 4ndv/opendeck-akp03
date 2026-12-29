@@ -385,15 +385,16 @@ dependencies = [
 
 [[package]]
 name = "mirajazz"
-version = "0.18.0"
+version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4aefc7a9f3e48b218dc318fae301b4f6c4720c1a83909503c4fc4a2af89441c6"
+checksum = "8be80817ac8712782e6f73113555886dc055536032a2572b91e983f8e9db8340"
 dependencies = [
  "async-hid",
  "futures-lite",
  "image",
  "rustc-hash",
  "tokio",
+ "windows",
 ]
 
 [[package]]
